@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LiveStock+ | Health Monitoring</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f4f4f2;
+      --bg-tertiary: #eceae3;
+      --text-primary: #1a1a18;
+      --text-secondary: #6b6b67;
+      --border-light: rgba(0,0,0,0.12);
+      --border-med: rgba(0,0,0,0.22);
+      --green-dark: #27500A;
+      --green-mid: #3B6D11;
+      --green-light: #EAF3DE;
+      --green-text: #27500A;
+      --red-bg: #FCEBEB;
+      --red-text: #791F1F;
+      --red-mid: #E24B4A;
+      --amber-bg: #FAEEDA;
+      --amber-text: #633806;
+      --amber-mid: #BA7517;
+      --blue-bg: #E6F1FB;
+      --blue-text: #0C447C;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #1e1e1c;
+        --bg-secondary: #2a2a28;
+        --bg-tertiary: #141412;
+        --text-primary: #f0ede6;
+        --text-secondary: #9a9893;
+        --border-light: rgba(255,255,255,0.10);
+        --border-med: rgba(255,255,255,0.20);
+        --green-dark: #C0DD97;
+        --green-mid: #3B6D11;
+        --green-light: #173404;
+        --green-text: #C0DD97;
+        --red-bg: #501313;
+        --red-text: #F7C1C1;
+        --red-mid: #E24B4A;
+        --amber-bg: #412402;
+        --amber-text: #FAC775;
+        --amber-mid: #BA7517;
+        --blue-bg: #042C53;
+        --blue-text: #B5D4F4;
+      }
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    /* ── TOP BAR ─────────────────────────────────── */
+    .topbar {
+      background: var(--bg-primary);
+      border-bottom: 0.5px solid var(--border-light);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      font-size: 16px;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--green-mid);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--green-light);
+      font-size: 18px;
+    }
+
+    .nav { display: flex; gap: 4px; }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      font-family: var(--font);
+      font-size: 13px;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+    .alert-badge {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .user-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--green-mid);
+      color: var(--green-light);
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── LAYOUT ──────────────────────────────────── */
+    .main {
+      padding: 28px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .section-title { font-size: 18px; font-weight: 500; margin-bottom: 4px; }
+    .section-sub { font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; }
+
+    /* ── STAT CARDS ──────────────────────────────── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stat-value { font-size: 26px; font-weight: 500; line-height: 1; }
+    .stat-note { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+
+    /* ── TWO COLUMN ──────────────────────────────── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 680px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* ── PANEL ───────────────────────────────────── */
+    .panel {
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ── ALERTS ──────────────────────────────────── */
+    .alert-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .alert-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+    }
+
+    .alert-item.crit { background: var(--red-bg); }
+    .alert-item.warn { background: var(--amber-bg); }
+    .alert-item.info { background: var(--blue-bg); }
+
+    .alert-icon { font-size: 16px; margin-top: 1px; }
+    .alert-icon.crit { color: var(--red-text); }
+    .alert-icon.warn { color: var(--amber-text); }
+    .alert-icon.info { color: var(--blue-text); }
+
+    .alert-text { flex: 1; }
+    .alert-title { font-weight: 500; }
+    .alert-desc { color: var(--text-secondary); font-size: 12px; margin-top: 2px; }
+    .alert-time { font-size: 11px; color: var(--text-secondary); white-space: nowrap; }
+
+    /* ── BAR CHART ───────────────────────────────── */
+    .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+
+    .bar-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .bar-label { min-width: 64px; color: var(--text-secondary); text-align: right; }
+    .bar-track {
+      flex: 1;
+      height: 8px;
+      background: var(--bg-secondary);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 99px; }
+    .bar-val { min-width: 24px; font-weight: 500; }
+
+    /* ── SCHEDULE ────────────────────────────────── */
+    .schedule-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .sched-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 0.5px solid var(--border-light);
+      font-size: 13px;
+    }
+
+    .sched-item:last-child { border-bottom: none; }
+    .sched-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .sched-info { flex: 1; }
+    .sched-title { font-weight: 500; }
+    .sched-sub { font-size: 11px; color: var(--text-secondary); }
+    .sched-date { font-size: 12px; color: var(--text-secondary); }
+
+    /* ── ANIMAL CARDS ────────────────────────────── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .animal-card {
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .animal-card:hover { border-color: var(--border-med); }
+    .animal-card.alert-card { border: 1px solid var(--red-mid); }
+
+    .animal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .animal-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot-green { background: #639922; }
+    .dot-red   { background: #E24B4A; }
+    .dot-amber { background: #BA7517; }
+
+    .animal-name { font-weight: 500; font-size: 14px; margin-bottom: 2px; }
+    .animal-id   { font-size: 11px; color: var(--text-secondary); }
+
+    .animal-metrics { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .metric-key { color: var(--text-secondary); }
+    .metric-val { font-weight: 500; }
+    .metric-val.danger { color: #E24B4A; }
+    .metric-val.warn   { color: #BA7517; }
+    .metric-val.ok     { color: #3B6D11; }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--bg-secondary);
+      border-radius: 99px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill { height: 100%; border-radius: 99px; }
+
+    /* ── FILTER ROW ──────────────────────────────── */
+    .filter-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+
+    .filter-btn {
+      font-family: var(--font);
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      border: 0.5px solid var(--border-med);
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--green-mid);
+      color: var(--green-light);
+      border-color: var(--green-mid);
+    }
+
+    /* ── TABLE ───────────────────────────────────── */
+    .table-wrap {
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      overflow-x: auto;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+    th {
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg-secondary);
+      border-bottom: 0.5px solid var(--border-light);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 0.5px solid var(--border-light);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg-secondary); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-weight: 500;
+    }
+
+    .badge-green { background: var(--green-light); color: var(--green-text); }
+    .badge-red   { background: var(--red-bg);      color: var(--red-text);   }
+    .badge-amber { background: var(--amber-bg);    color: var(--amber-text); }
+    .badge-blue  { background: var(--blue-bg);     color: var(--blue-text);  }
+
+    /* ── BUTTONS ─────────────────────────────────── */
+    .add-btn {
+      font-family: var(--font);
+      background: var(--green-mid);
+      color: var(--green-light);
+      border: none;
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .add-btn:hover { background: var(--green-dark); }
+
+    /* ── FORM ────────────────────────────────────── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 500px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-label { font-size: 12px; color: var(--text-secondary); }
+
+    input, select, textarea {
+      font-family: var(--font);
+      font-size: 13px;
+      color: var(--text-primary);
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border-med);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--green-mid);
+      box-shadow: 0 0 0 2px rgba(59,109,17,0.15);
+    }
+
+    textarea { resize: vertical; }
+
+    .form-actions { display: flex; gap: 8px; margin-top: 4px; }
+
+    .cancel-btn {
+      font-family: var(--font);
+      background: none;
+      border: 0.5px solid var(--border-med);
+      color: var(--text-secondary);
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .cancel-btn:hover { background: var(--bg-secondary); }
+
+    .form-success {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      background: var(--green-light);
+      color: var(--green-text);
+    }
+
+    /* ── FLEX HELPERS ────────────────────────────── */
+    .flex-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ TOP BAR ══════════════════════════════════════ -->
+<header class="topbar">
+  <a href="#" class="logo" onclick="showPage('dashboard',document.querySelectorAll('.nav-btn')[0]);return false;">
+    <div class="logo-icon"><i class="ti ti-hearts"></i></div>
+    LiveStock+
+  </a>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showPage('dashboard',this)">
+      <i class="ti ti-layout-dashboard"></i> Dashboard
+    </button>
+    <button class="nav-btn" onclick="showPage('animals',this)">
+      <i class="ti ti-paw"></i> Animals
+    </button>
+    <button class="nav-btn" onclick="showPage('schedule',this)">
+      <i class="ti ti-calendar"></i> Schedule
+    </button>
+    <button class="nav-btn" onclick="showPage('add',this)">
+      <i class="ti ti-plus"></i> Add Animal
+    </button>
+  </nav>
+
+  <div class="topbar-right">
+    <span class="alert-badge">
+      <i class="ti ti-alert-triangle"></i> 2 Alerts
+    </span>
+    <div class="user-avatar">FM</div>
+  </div>
+</header>
+
+<!-- ══ MAIN ═════════════════════════════════════════ -->
+<main class="main">
+
+  <!-- ── DASHBOARD PAGE ───────────────────────────── -->
+  <section class="page active" id="page-dashboard">
+    <h1 class="section-title">Farm overview</h1>
+    <p class="section-sub">Sunday, 24 May 2026 · Kavitham Farm, Madurai</p>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label"><i class="ti ti-paw"></i> Total animals</div>
+        <div class="stat-value">48</div>
+        <div class="stat-note">Across 5 species</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><i class="ti ti-heart-check"></i> Healthy</div>
+        <div class="stat-value" style="color:#3B6D11;">43</div>
+        <div class="stat-note">90% of herd</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><i class="ti ti-alert-circle"></i> Needs attention</div>
+        <div class="stat-value" style="color:#E24B4A;">3</div>
+        <div class="stat-note">1 critical</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><i class="ti ti-syringe"></i> Due vaccinations</div>
+        <div class="stat-value" style="color:#BA7517;">5</div>
+        <div class="stat-note">Next 7 days</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <!-- Alerts panel -->
+      <div class="panel">
+        <div class="panel-title"><i class="ti ti-bell"></i> Active alerts</div>
+        <div class="alert-list">
+          <div class="alert-item crit">
+            <i class="ti ti-thermometer alert-icon crit"></i>
+            <div class="alert-text">
+              <div class="alert-title">Cow #C-07 — High fever</div>
+              <div class="alert-desc">Temp: 40.8°C · Vet visit recommended</div>
+            </div>
+            <div class="alert-time">2h ago</div>
+          </div>
+          <div class="alert-item warn">
+            <i class="ti ti-droplet alert-icon warn"></i>
+            <div class="alert-text">
+              <div class="alert-title">Goat #G-12 — Low water intake</div>
+              <div class="alert-desc">Below 60% normal intake for 2 days</div>
+            </div>
+            <div class="alert-time">1d ago</div>
+          </div>
+          <div class="alert-item info">
+            <i class="ti ti-syringe alert-icon info"></i>
+            <div class="alert-text">
+              <div class="alert-title">5 animals due for FMD vaccine</div>
+              <div class="alert-desc">Schedule before 30 May</div>
+            </div>
+            <div class="alert-time">Today</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Herd composition + upcoming -->
+      <div class="panel">
+        <div class="panel-title"><i class="ti ti-chart-bar"></i> Herd composition</div>
+        <div class="bar-chart">
+          <div class="bar-row">
+            <div class="bar-label">Cattle</div>
+            <div class="bar-track"><div class="bar-fill" style="width:75%;background:#3B6D11;"></div></div>
+            <div class="bar-val">18</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Goats</div>
+            <div class="bar-track"><div class="bar-fill" style="width:58%;background:#639922;"></div></div>
+            <div class="bar-val">14</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Sheep</div>
+            <div class="bar-track"><div class="bar-fill" style="width:42%;background:#97C459;"></div></div>
+            <div class="bar-val">10</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Pigs</div>
+            <div class="bar-track"><div class="bar-fill" style="width:17%;background:#BA7517;"></div></div>
+            <div class="bar-val">4</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Poultry</div>
+            <div class="bar-track"><div class="bar-fill" style="width:8%;background:#EF9F27;"></div></div>
+            <div class="bar-val">2</div>
+          </div>
+        </div>
+
+        <div style="margin-top:20px;">
+          <div class="panel-title" style="margin-bottom:10px;">
+            <i class="ti ti-calendar-check"></i> Upcoming
+          </div>
+          <div class="schedule-list">
+            <div class="sched-item">
+              <div class="sched-dot" style="background:#E24B4A;"></div>
+              <div class="sched-info">
+                <div class="sched-title">Vet visit — Cow #C-07</div>
+                <div class="sched-sub">Fever check</div>
+              </div>
+              <div class="sched-date">Today</div>
+            </div>
+            <div class="sched-item">
+              <div class="sched-dot" style="background:#BA7517;"></div>
+              <div class="sched-info">
+                <div class="sched-title">FMD Vaccination batch</div>
+                <div class="sched-sub">5 cattle</div>
+              </div>
+              <div class="sched-date">28 May</div>
+            </div>
+            <div class="sched-item">
+              <div class="sched-dot" style="background:#3B6D11;"></div>
+              <div class="sched-info">
+                <div class="sched-title">Monthly deworming</div>
+                <div class="sched-sub">All goats &amp; sheep</div>
+              </div>
+              <div class="sched-date">1 Jun</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Animals needing attention -->
+    <div class="panel-title" style="margin-bottom:12px;">
+      <i class="ti ti-activity"></i> Animals needing attention
+    </div>
+    <div class="cards-grid">
+      <div class="animal-card alert-card">
+        <div class="animal-head">
+          <div class="animal-icon" style="background:#FCEBEB;">🐄</div>
+          <div class="status-dot dot-red"></div>
+        </div>
+        <div class="animal-name">Cow #C-07</div>
+        <div class="animal-id">Breed: HF Cross · Age: 4 yrs</div>
+        <div class="animal-metrics">
+          <div class="metric-row"><span class="metric-key">Temperature</span><span class="metric-val danger">40.8°C</span></div>
+          <div class="metric-row"><span class="metric-key">Weight</span><span class="metric-val ok">430 kg</span></div>
+          <div class="metric-row"><span class="metric-key">Last checkup</span><span class="metric-val">12 May</span></div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:20%;background:#E24B4A;"></div></div>
+      </div>
+
+      <div class="animal-card alert-card">
+        <div class="animal-head">
+          <div class="animal-icon" style="background:#FAEEDA;">🐐</div>
+          <div class="status-dot dot-amber"></div>
+        </div>
+        <div class="animal-name">Goat #G-12</div>
+        <div class="animal-id">Breed: Boer · Age: 2 yrs</div>
+        <div class="animal-metrics">
+          <div class="metric-row"><span class="metric-key">Temperature</span><span class="metric-val ok">38.5°C</span></div>
+          <div class="metric-row"><span class="metric-key">Weight</span><span class="metric-val warn">27 kg</span></div>
+          <div class="metric-row"><span class="metric-key">Water intake</span><span class="metric-val warn">Low</span></div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:55%;background:#EF9F27;"></div></div>
+      </div>
+
+      <div class="animal-card">
+        <div class="animal-head">
+          <div class="animal-icon" style="background:#EAF3DE;">🐑</div>
+          <div class="status-dot dot-green"></div>
+        </div>
+        <div class="animal-name">Sheep #S-03</div>
+        <div class="animal-id">Breed: Ramnad White · Age: 3 yrs</div>
+        <div class="animal-metrics">
+          <div class="metric-row"><span class="metric-key">Temperature</span><span class="metric-val ok">38.9°C</span></div>
+          <div class="metric-row"><span class="metric-key">Weight</span><span class="metric-val ok">42 kg</span></div>
+          <div class="metric-row"><span class="metric-key">Vaccination</span><span class="metric-val warn">Due 28 May</span></div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:80%;background:#3B6D11;"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ANIMALS PAGE ──────────────────────────────── -->
+  <section class="page" id="page-animals">
+    <div class="flex-between">
+      <h1 class="section-title">All animals</h1>
+      <button class="add-btn" onclick="showPage('add', document.querySelectorAll('.nav-btn')[3])">
+        <i class="ti ti-plus"></i> Add animal
+      </button>
+    </div>
+    <p class="section-sub">48 animals registered across 5 species</p>
+
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="filterAnimals('All',this)">All (48)</button>
+      <button class="filter-btn" onclick="filterAnimals('Cattle',this)">🐄 Cattle (18)</button>
+      <button class="filter-btn" onclick="filterAnimals('Goat',this)">🐐 Goats (14)</button>
+      <button class="filter-btn" onclick="filterAnimals('Sheep',this)">🐑 Sheep (10)</button>
+      <button class="filter-btn" onclick="filterAnimals('Pig',this)">🐷 Pigs (4)</button>
+      <button class="filter-btn" onclick="filterAnimals('Alert',this)">⚠ Alerts only</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Breed</th>
+            <th>Species</th>
+            <th>Age</th>
+            <th>Weight</th>
+            <th>Temp</th>
+            <th>Last checkup</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="animals-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ── SCHEDULE PAGE ─────────────────────────────── -->
+  <section class="page" id="page-schedule">
+    <h1 class="section-title">Health schedule</h1>
+    <p class="section-sub">Upcoming vaccinations, checkups &amp; treatments</p>
+
+    <div class="panel" style="margin-bottom:16px;">
+      <div class="panel-title"><i class="ti ti-calendar-event"></i> May – June 2026</div>
+      <div class="schedule-list">
+        <div class="sched-item">
+          <div class="sched-dot" style="background:#E24B4A;"></div>
+          <div class="sched-info">
+            <div class="sched-title">Vet visit — Cow #C-07 (fever)</div>
+            <div class="sched-sub">Fever follow-up · Dr. Rajan</div>
+          </div>
+          <div class="sched-date">24 May</div>
+        </div>
+        <div class="sched-item">
+          <div class="sched-dot" style="background:#BA7517;"></div>
+          <div class="sched-info">
+            <div class="sched-title">FMD Vaccination — Cattle batch</div>
+            <div class="sched-sub">C-02, C-05, C-08, C-11, C-14</div>
+          </div>
+          <div class="sched-date">28 May</div>
+        </div>
+        <div class="sched-item">
+          <div class="sched-dot" style="background:#3B6D11;"></div>
+          <div class="sched-info">
+            <div class="sched-title">Monthly deworming — All goats &amp; sheep</div>
+            <div class="sched-sub">24 animals · Albendazole</div>
+          </div>
+          <div class="sched-date">1 Jun</div>
+        </div>
+        <div class="sched-item">
+          <div class="sched-dot" style="background:#185FA5;"></div>
+          <div class="sched-info">
+            <div class="sched-title">Routine weight measurement — All pigs</div>
+            <div class="sched-sub">Growth tracking</div>
+          </div>
+          <div class="sched-date">5 Jun</div>
+        </div>
+        <div class="sched-item">
+          <div class="sched-dot" style="background:#639922;"></div>
+          <div class="sched-info">
+            <div class="sched-title">PPR Vaccination — All sheep</div>
+            <div class="sched-sub">10 animals · Annual booster</div>
+          </div>
+          <div class="sched-date">10 Jun</div>
+        </div>
+        <div class="sched-item">
+          <div class="sched-dot" style="background:#3B6D11;"></div>
+          <div class="sched-info">
+            <div class="sched-title">Quarterly vet inspection</div>
+            <div class="sched-sub">All animals · Dr. Rajan</div>
+          </div>
+          <div class="sched-date">15 Jun</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><i class="ti ti-clipboard-check"></i> Treatment log</div>
+      <div class="schedule-list">
+        <div class="sched-item">
+          <div class="sched-dot" style="background:#E24B4A;"></div>
+          <div class="sched-info">
+            <div class="sched-title">Antibiotic — Cow #C-07</div>
+            <div class="sched-sub">Oxytetracycline 20ml · 3-day course</div>
+          </div>
+          <div class="sched-date">22 May</div>
+        </div>
+        <div class="sched-item">
+          <div class="sched-dot" style="background:#3B6D11;"></div>
+          <div class="sched-info">
+            <div class="sched-title">Deworming — All goats</div>
+            <div class="sched-sub">Completed successfully</div>
+          </div>
+          <div class="sched-date">1 May</div>
+        </div>
+        <div class="sched-item">
+          <div class="sched-dot" style="background:#3B6D11;"></div>
+          <div class="sched-info">
+            <div class="sched-title">HS Vaccination — All cattle</div>
+            <div class="sched-sub">18 animals · Completed</div>
+          </div>
+          <div class="sched-date">10 Apr</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ADD ANIMAL PAGE ───────────────────────────── -->
+  <section class="page" id="page-add">
+    <h1 class="section-title">Add new animal</h1>
+    <p class="section-sub">Register a new animal to your herd</p>
+
+    <div class="panel" style="max-width:560px;">
+      <div class="panel-title"><i class="ti ti-paw"></i> Animal details</div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="f-id">Animal ID / Tag number</label>
+          <input type="text" id="f-id" placeholder="e.g. C-22" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-species">Species</label>
+          <select id="f-species">
+            <option value="">Select species</option>
+            <option>Cattle</option>
+            <option>Goat</option>
+            <option>Sheep</option>
+            <option>Pig</option>
+            <option>Poultry</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-breed">Breed</label>
+          <input type="text" id="f-breed" placeholder="e.g. HF Cross" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-age">Age (months)</label>
+          <input type="number" id="f-age" placeholder="e.g. 24" min="0" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-weight">Weight (kg)</label>
+          <input type="number" id="f-weight" placeholder="e.g. 180" min="0" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-temp">Temperature (°C)</label>
+          <input type="number" id="f-temp" placeholder="e.g. 38.5" step="0.1" />
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label class="form-label" for="f-notes">Notes</label>
+        <textarea id="f-notes" rows="3" placeholder="Any observations or health notes..."></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button class="add-btn" onclick="addAnimal()">
+          <i class="ti ti-check"></i> Register animal
+        </button>
+        <button class="cancel-btn" onclick="showPage('animals', document.querySelectorAll('.nav-btn')[1])">
+          Cancel
+        </button>
+      </div>
+
+      <div class="form-success" id="form-msg"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  /* ── Animal data ─────────────────────────────────── */
+  const animals = [
+    { id:'C-01', species:'Cattle', breed:'HF Cross',      age:'5 yrs', weight:'460 kg', temp:38.5, checkup:'10 May', status:'Healthy'  },
+    { id:'C-07', species:'Cattle', breed:'HF Cross',      age:'4 yrs', weight:'430 kg', temp:40.8, checkup:'12 May', status:'Critical' },
+    { id:'G-12', species:'Goat',   breed:'Boer',          age:'2 yrs', weight:'27 kg',  temp:38.5, checkup:'8 May',  status:'Warning'  },
+    { id:'G-03', species:'Goat',   breed:'Kanni Aadu',    age:'3 yrs', weight:'32 kg',  temp:38.8, checkup:'15 May', status:'Healthy'  },
+    { id:'S-03', species:'Sheep',  breed:'Ramnad White',  age:'3 yrs', weight:'42 kg',  temp:38.9, checkup:'1 May',  status:'Warning'  },
+    { id:'S-09', species:'Sheep',  breed:'Mecheri',       age:'2 yrs', weight:'38 kg',  temp:38.6, checkup:'1 May',  status:'Healthy'  },
+    { id:'P-01', species:'Pig',    breed:'Desi',          age:'1 yr',  weight:'55 kg',  temp:38.8, checkup:'20 Apr', status:'Healthy'  },
+    { id:'C-14', species:'Cattle', breed:'Kangayam',      age:'6 yrs', weight:'510 kg', temp:38.3, checkup:'5 May',  status:'Healthy'  },
+    { id:'G-08', species:'Goat',   breed:'Boer',          age:'1 yr',  weight:'21 kg',  temp:38.9, checkup:'8 May',  status:'Healthy'  },
+    { id:'S-07', species:'Sheep',  breed:'Ramnad White',  age:'4 yrs', weight:'48 kg',  temp:39.1, checkup:'1 May',  status:'Warning'  },
+  ];
+
+  /* ── Render animal table ─────────────────────────── */
+  function renderTable(data) {
+    const emoji = { Cattle:'🐄', Goat:'🐐', Sheep:'🐑', Pig:'🐷', Poultry:'🐔' };
+    const badge  = { Healthy:'badge-green', Critical:'badge-red', Warning:'badge-amber' };
+
+    document.getElementById('animals-tbody').innerHTML = data.map(a => {
+      const tempColor = a.temp >= 40 ? '#E24B4A' : a.temp > 39.5 ? '#BA7517' : 'var(--text-primary)';
+      return `
+        <tr>
+          <td style="font-family:monospace;font-size:12px;font-weight:500;">${a.id}</td>
+          <td>${a.breed}</td>
+          <td>${emoji[a.species] || ''} ${a.species}</td>
+          <td>${a.age}</td>
+          <td>${a.weight}</td>
+          <td style="color:${tempColor};font-weight:500;">${a.temp}°C</td>
+          <td style="color:var(--text-secondary);">${a.checkup}</td>
+          <td><span class="badge ${badge[a.status]}">${a.status}</span></td>
+        </tr>`;
+    }).join('');
+  }
+
+  /* ── Filter animals ──────────────────────────────── */
+  function filterAnimals(filter, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    let data = animals;
+    if      (filter === 'Alert') data = animals.filter(a => a.status !== 'Healthy');
+    else if (filter !== 'All')   data = animals.filter(a => a.species === filter);
+    renderTable(data);
+  }
+
+  /* ── Page navigation ─────────────────────────────── */
+  function showPage(name, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    if (btn) btn.classList.add('active');
+    if (name === 'animals') renderTable(animals);
+  }
+
+  /* ── Add new animal ──────────────────────────────── */
+  function addAnimal() {
+    const id      = document.getElementById('f-id').value.trim();
+    const species = document.getElementById('f-species').value;
+    if (!id || !species) { alert('Please fill in at least the ID and species.'); return; }
+
+    const newAnimal = {
+      id,
+      species,
+      breed   : document.getElementById('f-breed').value  || '—',
+      age     : (document.getElementById('f-age').value   || '?') + ' mo',
+      weight  : (document.getElementById('f-weight').value || '?') + ' kg',
+      temp    : parseFloat(document.getElementById('f-temp').value) || 38.5,
+      checkup : 'Today',
+      status  : 'Healthy'
+    };
+
+    animals.unshift(newAnimal);
+
+    const msg = document.getElementById('form-msg');
+    msg.style.display = 'block';
+    msg.textContent = `✓ ${species} #${id} registered successfully!`;
+
+    ['f-id','f-breed','f-age','f-weight','f-temp','f-notes'].forEach(fid => {
+      const el = document.getElementById(fid);
+      if (el) el.value = '';
+    });
+    document.getElementById('f-species').value = '';
+
+    setTimeout(() => { msg.style.display = 'none'; }, 3500);
+  }
+
+  /* ── Init ────────────────────────────────────────── */
+  renderTable(animals);
+</script>
+</body>
+</html>
